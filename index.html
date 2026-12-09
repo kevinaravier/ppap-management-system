@@ -1,494 +1,556 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>PPAP Management System</title>
-
+<title>TE Connectivity | PPAP Management</title>
 <style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:Segoe UI,sans-serif;
+:root{
+ --navy:#003B7A;--blue:#1261A0;--orange:#F58220;
+ --bg:#F3F6FA;--white:#fff;--text:#202B3C;
+ --muted:#718096;--border:#E1E7EF;
+ --green:#16845B;--red:#D64545;--yellow:#C58A16;
 }
-
-body{
-    background:#f5f6fa;
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;
+ background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:255px;background:#102B4E;color:white;
+ padding:23px 15px;position:fixed;inset:0 auto 0 0;
+ display:flex;flex-direction:column;z-index:5}
+.brand{padding:8px 12px 23px;border-bottom:1px solid #36516E}
+.brand strong{font-size:20px;letter-spacing:1px}
+.brand small{display:block;color:#AFC6DF;margin-top:7px}
+.menu-label{font-size:10px;color:#92A9C2;
+ letter-spacing:1.5px;padding:22px 12px 9px}
+.nav{display:flex;align-items:center;gap:12px;
+ padding:12px;border-radius:7px;color:#D6E2EF;
+ border:0;background:none;text-align:left;width:100%;
+ font-size:13px;margin:2px 0}
+.nav:hover,.nav.active{background:#244A72;color:white}
+.nav.active{border-left:3px solid var(--orange)}
+.user{margin-top:auto;border-top:1px solid #36516E;
+ padding:17px 10px 5px;font-size:12px}
+.user small{color:#AFC6DF}
+.main{margin-left:255px;width:calc(100% - 255px)}
+.topbar{height:70px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 30px}
+.topbar small{color:var(--muted)}
+.content{padding:30px;max-width:1500px;margin:auto}
+.page-title{display:flex;justify-content:space-between;
+ align-items:center;gap:15px;margin-bottom:25px}
+h1{font-size:25px;margin:0 0 6px}
+.subtitle{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:7px;padding:11px 16px;
+ font-size:12px;font-weight:650}
+.primary{background:var(--navy);color:white}
+.secondary{background:white;border:1px solid var(--border)}
+.orange{background:var(--orange);color:white}
+.danger{background:#FDECEC;color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;
+ margin-bottom:22px}
+.card{background:white;border:1px solid var(--border);
+ border-radius:11px;padding:20px}
+.card-label{font-size:12px;color:var(--muted)}
+.card-value{font-size:29px;font-weight:750;margin-top:12px}
+.card-note{font-size:11px;color:var(--muted);margin-top:5px}
+.panel{background:white;border:1px solid var(--border);
+ border-radius:11px;padding:22px;margin-bottom:20px}
+.panel h3{margin:0 0 17px;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.searchbox{display:flex;gap:10px}
+.searchbox input{flex:1}
+input,select,textarea{width:100%;padding:11px 12px;
+ border:1px solid #D9E1EA;border-radius:7px;background:white;
+ outline:none;font-size:13px;color:var(--text)}
+input:focus,select:focus,textarea:focus{
+ border-color:var(--blue);box-shadow:0 0 0 2px #1261A015}
+label{font-size:12px;font-weight:650;display:block;margin-bottom:7px}
+.field{margin-bottom:16px}
+textarea{min-height:85px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:650;
+ background:#F7F9FC;padding:13px 10px;white-space:nowrap}
+td{padding:13px 10px;border-bottom:1px solid #EDF0F4}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:5px 8px;border-radius:20px;
+ font-size:10px;font-weight:700;background:#EAF1FA;color:var(--navy)}
+.status{background:#E6F5EE;color:var(--green)}
+.pending{background:#FFF4DD;color:#A36D08}
+.closed{background:#F0F1F4;color:#687386}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;
+ border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab{background:none;border:0;padding:12px 14px;
+ color:var(--muted);font-size:12px}
+.tab.active{color:var(--navy);border-bottom:2px solid var(--orange);
+ font-weight:750}
+.subs{display:flex;gap:9px;flex-wrap:wrap}
+.subs label{border:1px solid var(--border);padding:10px;
+ border-radius:7px;font-weight:500;display:flex;gap:7px;align-items:center}
+.subs input{width:auto}
+.actions{display:flex;gap:6px}
+.empty{text-align:center;color:var(--muted);padding:40px 15px}
+.result-title{display:flex;justify-content:space-between;
+ align-items:center;flex-wrap:wrap;gap:12px}
+.result-title h2{margin:0;font-size:20px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kv div{padding:13px;background:#F7F9FC;border-radius:7px}
+.kv small{display:block;color:var(--muted);margin-bottom:7px}
+.kv strong{font-size:13px}
+.modal{position:fixed;inset:0;background:#07182E99;
+ display:none;align-items:center;justify-content:center;
+ z-index:10;padding:20px}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:13px;padding:25px;
+ width:min(850px,100%);max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:20px}
+.close{border:0;background:#EDF1F5;border-radius:50%;
+ width:32px;height:32px}
+.notice{padding:13px;background:#EDF4FB;border-radius:7px;
+ color:var(--navy);font-size:12px;margin-bottom:16px}
+.hidden{display:none!important}
+@media(max-width:900px){
+ .sidebar{width:205px}.main{margin-left:205px;width:calc(100% - 205px)}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ .kv{grid-template-columns:1fr 1fr}
 }
-
-header{
-    background:#003b5c;
-    color:white;
-    padding:20px;
-    text-align:center;
-    font-size:28px;
-    font-weight:bold;
+@media(max-width:650px){
+ .sidebar{position:relative;width:100%;height:auto}
+ .user{display:none}.menu-label{padding-top:12px}
+ .app{display:block}.main{margin:0;width:100%}
+ .topbar{padding:0 15px}.content{padding:16px}
+ .cards,.grid2,.formgrid{grid-template-columns:1fr}
+ .full{grid-column:auto}.page-title{align-items:flex-start}
+ .searchbox{flex-direction:column}
 }
-
-.container{
-    width:95%;
-    margin:auto;
-    padding:20px;
-}
-
-.card{
-    background:white;
-    padding:20px;
-    border-radius:10px;
-    box-shadow:0px 3px 10px rgba(0,0,0,.1);
-    margin-bottom:20px;
-}
-
-h2{
-    color:#003b5c;
-    margin-bottom:15px;
-}
-
-.grid{
-    display:grid;
-    grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
-    gap:15px;
-}
-
-input, textarea, select{
-    width:100%;
-    padding:10px;
-    border:1px solid #ccc;
-    border-radius:6px;
-}
-
-textarea{
-    min-height:100px;
-}
-
-button{
-    background:#003b5c;
-    color:white;
-    border:none;
-    padding:12px 20px;
-    border-radius:6px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#005b8f;
-}
-
-.dashboard{
-    display:grid;
-    grid-template-columns: repeat(4,1fr);
-    gap:15px;
-}
-
-.box{
-    background:#003b5c;
-    color:white;
-    padding:20px;
-    text-align:center;
-    border-radius:10px;
-}
-
-.box h3{
-    font-size:30px;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    margin-top:20px;
-}
-
-table th{
-    background:#003b5c;
-    color:white;
-}
-
-table th,
-table td{
-    padding:12px;
-    border:1px solid #ddd;
-}
-
-.status-approved{
-    color:green;
-    font-weight:bold;
-}
-
-.status-progress{
-    color:orange;
-    font-weight:bold;
-}
-
-.status-open{
-    color:red;
-    font-weight:bold;
-}
-
-.search-bar{
-    display:flex;
-    gap:10px;
-}
-
-.search-bar input{
-    flex:1;
-}
-
-.checklist{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-    gap:10px;
-    margin-top:15px;
-}
-
-.checklist label{
-    display:flex;
-    gap:10px;
-    padding:10px;
-    border:1px solid #ddd;
-    border-radius:6px;
-}
-
 </style>
 </head>
-
 <body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand">
+  <strong>TE CONNECTIVITY</strong>
+  <small>PROJECT MANAGEMENT SYSTEM</small>
+ </div>
+ <div class="menu-label">GENERAL</div>
+ <button class="nav active" data-page="dashboard">▦ &nbsp; Dashboard</button>
+ <button class="nav" data-page="search">⌕ &nbsp; Buscar PPAP / FG PN</button>
+ <div class="menu-label">REGISTROS</div>
+ <button class="nav" data-page="register">＋ &nbsp; Registrar PPAP</button>
+ <button class="nav" data-page="change">⇄ &nbsp; Registrar cambio</button>
+ <button class="nav" data-page="shipment">➤ &nbsp; Envíos ATS / TWO</button>
+ <div class="menu-label">CONTROL</div>
+ <button class="nav" data-page="history">◷ &nbsp; Historial general</button>
+ <button class="nav" data-page="reports">▥ &nbsp; Reportes y exportación</button>
+ <div class="user">
+  <strong>PROJECT MANAGEMENT</strong><br>
+  <small>Engineering Change Control</small>
+ </div>
+</aside>
 
-<header>
-PPAP Management System
+<main class="main">
+<header class="topbar">
+ <strong>PPAP & Engineering Management</strong>
+ <small id="today"></small>
 </header>
-
-<div class="container">
-
-<div class="card">
-
-<h2>Search PPAP by FG P/N New</h2>
-
-<div class="search-bar">
-<input type="text" id="searchPN" placeholder="Enter FG P/N New">
-<button onclick="searchPPAP()">Search</button>
+<div class="content" id="view"></div>
+</main>
 </div>
 
-</div>
-
-<div class="card">
-
-<h2>Dashboard</h2>
-
-<div class="dashboard">
-
-<div class="box">
-<h3 id="totalPPAP">0</h3>
-<p>Total PPAPs</p>
-</div>
-
-<div class="box">
-<h3 id="inProcess">0</h3>
-<p>In Process</p>
-</div>
-
-<div class="box">
-<h3 id="approved">0</h3>
-<p>Approved</p>
-</div>
-
-<div class="box">
-<h3 id="open">0</h3>
-<p>Open</p>
-</div>
-
-</div>
-
-</div>
-
-<div class="card">
-
-<h2>Register New PPAP</h2>
-
-<div class="grid">
-
-<input id="program" placeholder="Program">
-
-<input id="customer" placeholder="Customer">
-
-<input id="gmPn" placeholder="GM P/N">
-
-<input id="fgPnNew" placeholder="FG P/N New">
-
-<input id="fgPnCurrent" placeholder="FG P/N Current">
-
-<input id="ecr" placeholder="ECR Number">
-
-<input id="two" placeholder="TWO Number">
-
-<input id="owner" placeholder="Project Owner">
-
-<input id="targetDate" type="date">
-
-<select id="subassembly">
-<option>GND</option>
-<option>LV</option>
-<option>DC</option>
-<option>AC</option>
-<option>Charge Inlet</option>
-<option>Other</option>
-</select>
-
-<select id="status">
-<option>Open</option>
-<option>In Process</option>
-<option>Waiting Approval</option>
-<option>Approved</option>
-<option>Rejected</option>
-</select>
-
-<select id="approvedStatus">
-<option>No</option>
-<option>Yes</option>
-</select>
-
-</div>
-
-<br>
-
-<textarea id="changeDesc"
-placeholder="Describe the engineering change">
-</textarea>
-
-<h3 style="margin-top:20px;">
-PPAP Deliverables
-</h3>
-
-<div class="checklist">
-
-<label>
-<input type="checkbox">
-SAP BOM Updated
-</label>
-
-<label>
-<input type="checkbox">
-SAP Equipment
-</label>
-
-<label>
-<input type="checkbox">
-Certified Personnel
-</label>
-
-<label>
-<input type="checkbox">
-Process Studies
-</label>
-
-<label>
-<input type="checkbox">
-Dimensional Report
-</label>
-
-<label>
-<input type="checkbox">
-SWI Updated
-</label>
-
-<label>
-<input type="checkbox">
-QIP Approved
-</label>
-
-<label>
-<input type="checkbox">
-Core Tools Complete
-</label>
-
-<label>
-<input type="checkbox">
-IMDS Approved
-</label>
-
-<label>
-<input type="checkbox">
-Action Plan Complete
-</label>
-
-<label>
-<input type="checkbox">
-SAP Deviation
-</label>
-
-<label>
-<input type="checkbox">
-PSW Signed
-</label>
-
-<label>
-<input type="checkbox">
-PPAP SQMS
-</label>
-
-<label>
-<input type="checkbox">
-PPAP Approval
-</label>
-
-</div>
-
-<br>
-
-<button onclick="savePPAP()">
-Register PPAP
-</button>
-
-</div>
-
-<div class="card">
-
-<h2>Registered PPAPs</h2>
-
-<table>
-
-<thead>
-
-<tr>
-<th>Program</th>
-<th>FG P/N New</th>
-<th>ECR</th>
-<th>Subassembly</th>
-<th>TWO</th>
-<th>Status</th>
-<th>Approved</th>
-</tr>
-
-</thead>
-
-<tbody id="tableBody">
-
-</tbody>
-
-</table>
-
-</div>
-
+<div class="modal" id="modal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2 id="modalTitle">Registro</h2>
+   <button class="close" onclick="closeModal()">✕</button>
+  </div>
+  <div id="modalBody"></div>
+ </div>
 </div>
 
 <script>
+const KEY="te_ppap_management_v1";
+const SUBS=["AC","DC","GND","LV","CHARGE INLET"];
+let records=JSON.parse(localStorage.getItem(KEY)||"[]");
+let currentPN="";
+let currentTab="Resumen";
+let editId=null;
 
-let ppaps=[];
-
-function savePPAP(){
-
-const ppap={
-
-program:document.getElementById('program').value,
-customer:document.getElementById('customer').value,
-gmPn:document.getElementById('gmPn').value,
-fgPnNew:document.getElementById('fgPnNew').value,
-fgPnCurrent:document.getElementById('fgPnCurrent').value,
-ecr:document.getElementById('ecr').value,
-two:document.getElementById('two').value,
-owner:document.getElementById('owner').value,
-targetDate:document.getElementById('targetDate').value,
-subassembly:document.getElementById('subassembly').value,
-status:document.getElementById('status').value,
-approved:document.getElementById('approvedStatus').value,
-changeDesc:document.getElementById('changeDesc').value
-
-}
-
-ppaps.push(ppap);
-
-renderTable();
-updateDashboard();
-
-alert("PPAP Registered Successfully");
-
-}
-
-function renderTable(){
-
-const table=document.getElementById("tableBody");
-
-table.innerHTML="";
-
-ppaps.forEach(ppap=>{
-
-table.innerHTML+=`
-
-<tr>
-
-<td>${ppap.program}</td>
-<td>${ppap.fgPnNew}</td>
-<td>${ppap.ecr}</td>
-<td>${ppap.subassembly}</td>
-<td>${ppap.two}</td>
-<td>${ppap.status}</td>
-<td>${ppap.approved}</td>
-
-</tr>
-
-`;
-
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+$("today").textContent=new Date().toLocaleDateString("es-MX",{
+ weekday:"long",year:"numeric",month:"long",day:"numeric"
 });
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(records));
+}
+function id(){
+ return Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+function typeName(t){
+ return {PPAP:"PPAP",PV:"PV",CHANGE:"Engineering Change",
+ ATS:"Envío ATS",TWO:"Envío TWO"}[t]||t;
+}
+function badge(s){
+ let c=s==="Completado"||s==="Aprobado"||s==="Enviado"?
+ "status":s==="Cancelado"?"closed":"pending";
+ return `<span class="tag ${c}">${esc(s||"Pendiente")}</span>`;
+}
+function page(title,sub,body,button=""){
+ $("view").innerHTML=`
+ <div class="page-title"><div><h1>${title}</h1>
+ <div class="subtitle">${sub}</div></div>${button}</div>${body}`;
+}
+function nav(p){
+ document.querySelectorAll(".nav").forEach(b=>
+ b.classList.toggle("active",b.dataset.page===p));
+ if(p==="dashboard")dashboard();
+ if(p==="search")searchPage();
+ if(p==="register")formPage("PPAP");
+ if(p==="change")formPage("CHANGE");
+ if(p==="shipment")formPage("ATS");
+ if(p==="history")historyPage();
+ if(p==="reports")reportsPage();
+}
+document.querySelectorAll(".nav").forEach(b=>
+ b.onclick=()=>nav(b.dataset.page));
 
+function dashboard(){
+ const pp=records.filter(r=>r.type==="PPAP").length;
+ const open=records.filter(r=>!["Completado","Aprobado","Enviado","Cancelado"].includes(r.status)).length;
+ const sent=records.filter(r=>r.status==="Enviado").length;
+ const changes=records.filter(r=>r.type!=="PPAP").length;
+ const recent=[...records].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,7);
+ page("Dashboard","Panel general de seguimiento de PPAP y cambios de ingeniería",`
+ <div class="cards">
+  <div class="card"><div class="card-label">PPAP registrados</div>
+   <div class="card-value">${pp}</div><div class="card-note">Total de expedientes</div></div>
+  <div class="card"><div class="card-label">Pendientes</div>
+   <div class="card-value">${open}</div><div class="card-note">Registros en seguimiento</div></div>
+  <div class="card"><div class="card-label">Envíos completados</div>
+   <div class="card-value">${sent}</div><div class="card-note">Estatus enviado</div></div>
+  <div class="card"><div class="card-label">Otros cambios</div>
+   <div class="card-value">${changes}</div><div class="card-note">PV, ATS, TWO y cambios</div></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Accesos rápidos</h3>
+   <button class="btn primary" onclick="nav('search')">Buscar FG PN</button>
+   <button class="btn secondary" onclick="nav('register')">Registrar PPAP</button>
+   <button class="btn secondary" onclick="nav('change')">Nuevo cambio</button>
+   <button class="btn secondary" onclick="nav('shipment')">Registrar envío</button>
+  </div>
+  <div class="panel"><h3>Subensambles controlados</h3>
+   <div class="subs">${SUBS.map(s=>`<span class="tag">${s}</span>`).join("")}</div>
+   <p class="subtitle">Un mismo registro puede involucrar varios subensambles.</p>
+  </div>
+ </div>
+ <div class="panel"><h3>Actividad reciente</h3>${table(recent)}</div>
+ `);
 }
 
-function updateDashboard(){
-
-document.getElementById("totalPPAP").innerText=
-ppaps.length;
-
-document.getElementById("approved").innerText=
-ppaps.filter(p=>p.approved==="Yes").length;
-
-document.getElementById("inProcess").innerText=
-ppaps.filter(p=>p.status==="In Process").length;
-
-document.getElementById("open").innerText=
-ppaps.filter(p=>p.status==="Open").length;
-
+function table(list){
+ if(!list.length)return `<div class="empty">No hay registros todavía.</div>`;
+ return `<div style="overflow-x:auto"><table>
+ <thead><tr><th>FG PN</th><th>Tipo</th><th>Referencia</th>
+ <th>Subensambles</th><th>Fecha</th><th>Estatus</th><th>Acciones</th></tr></thead>
+ <tbody>${list.map(r=>`<tr>
+ <td><strong>${esc(r.fg)}</strong></td>
+ <td>${typeName(r.type)}</td>
+ <td>${esc(r.ref||"—")}</td>
+ <td>${esc((r.subs||[]).join(", ")||"—")}</td>
+ <td>${esc(r.date||"—")}</td><td>${badge(r.status)}</td>
+ <td><div class="actions">
+ <button class="btn secondary" onclick="detail('${r.id}')">Ver</button>
+ <button class="btn secondary" onclick="editRecord('${r.id}')">Editar</button>
+ </div></td></tr>`).join("")}</tbody></table></div>`;
 }
 
-function searchPPAP(){
-
-let search=
-
-document.getElementById("searchPN")
-.value
-.toLowerCase();
-
-const found=
-ppaps.find(ppap=>
-
-ppap.fgPnNew.toLowerCase()==search
-
-);
-
-if(found){
-
-alert(
-
-"Program: "+found.program+
-"\nFG P/N New: "+found.fgPnNew+
-"\nECR: "+found.ecr+
-"\nSubassembly: "+found.subassembly+
-"\nStatus: "+found.status+
-"\nApproved: "+found.approved
-
-);
-
+function searchPage(){
+ page("Buscar PPAP / FG PN",
+ "Localiza un expediente y consulta todos sus cambios relacionados",`
+ <div class="panel">
+  <h3>Búsqueda por número de parte FG PN</h3>
+  <div class="searchbox">
+   <input id="searchInput" placeholder="Escribe el número FG PN...">
+   <button class="btn primary" onclick="searchPN()">Buscar</button>
+  </div>
+ </div>
+ <div id="searchResults"></div>
+ `);
+ $("searchInput").onkeydown=e=>{if(e.key==="Enter")searchPN()};
+}
+function searchPN(){
+ const q=$("searchInput").value.trim().toLowerCase();
+ if(!q){$("searchResults").innerHTML='<div class="notice">Ingresa un FG PN.</div>';return}
+ const found=records.filter(r=>r.fg.toLowerCase().includes(q));
+ currentPN=q;
+ $("searchResults").innerHTML=found.length?
+ `<div class="panel"><h3>Resultados encontrados: ${found.length}</h3>${table(found)}</div>`:
+ `<div class="panel empty">No se encontraron registros para ese FG PN.
+ <br><br><button class="btn primary" onclick="nav('register')">Registrar nuevo PPAP</button></div>`;
 }
 
-else{
-
-alert("PPAP Not Found");
-
+function expediente(pn){
+ const list=records.filter(r=>r.fg.toLowerCase()===pn.toLowerCase());
+ if(!list.length)return;
+ const base=list.find(r=>r.type==="PPAP")||list[0];
+ const tabs=["Resumen",...SUBS,"Historial","Envíos"];
+ currentTab="Resumen";
+ page("Expediente de FG PN",
+ "Historial consolidado de PPAP y cambios asociados",`
+ <div class="panel">
+  <div class="result-title"><h2>FG PN: ${esc(pn)}</h2>
+  <button class="btn primary" onclick="formPage('CHANGE','${esc(pn)}')">＋ Registrar cambio</button></div>
+  <div class="kv" style="margin-top:20px">
+   <div><small>Registros totales</small><strong>${list.length}</strong></div>
+   <div><small>Subensambles involucrados</small><strong>${[...new Set(list.flatMap(r=>r.subs||[]))].join(", ")||"—"}</strong></div>
+   <div><small>Última actualización</small><strong>${esc(list.map(r=>r.date).sort().reverse()[0]||"—")}</strong></div>
+  </div>
+ </div>
+ <div class="panel">
+  <div class="tabs">${tabs.map(t=>`<button class="tab ${t===currentTab?"active":""}"
+   onclick="expTab('${esc(pn)}','${t}')">${t}</button>`).join("")}</div>
+  <div id="expContent">${expContent(pn,"Resumen")}</div>
+ </div>
+ `);
+}
+function expTab(pn,t){
+ currentTab=t;
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.textContent===t));
+ $("expContent").innerHTML=expContent(pn,t);
+}
+function expContent(pn,t){
+ const list=records.filter(r=>r.fg.toLowerCase()===pn.toLowerCase());
+ let filtered=list;
+ if(SUBS.includes(t))filtered=list.filter(r=>(r.subs||[]).includes(t));
+ if(t==="Envíos")filtered=list.filter(r=>["ATS","TWO"].includes(r.type));
+ if(t==="Resumen")filtered=list.filter(r=>r.type==="PPAP");
+ return table(filtered);
 }
 
+function formPage(type,pre=""){
+ const titles={PPAP:"Registrar nuevo PPAP",PV:"Registrar PV",
+ CHANGE:"Registrar cambio de ingeniería",ATS:"Registrar envío ATS",
+ TWO:"Registrar envío TWO"};
+ const selected=type==="ATS"?"ATS":type;
+ page(titles[selected]||"Registrar", "Captura de información del expediente",`
+ <div class="panel">
+  <div class="notice">Los registros se relacionan mediante FG PN.
+  Puedes seleccionar varios subensambles para un mismo cambio.</div>
+  <form id="recordForm">
+   <div class="formgrid">
+    <div class="field"><label>Tipo de registro *</label>
+     <select name="type" id="typeSelect">
+      <option value="PPAP" ${type==="PPAP"?"selected":""}>PPAP</option>
+      <option value="PV" ${type==="PV"?"selected":""}>PV</option>
+      <option value="CHANGE" ${type==="CHANGE"?"selected":""}>Engineering Change</option>
+      <option value="ATS" ${type==="ATS"?"selected":""}>Envío ATS</option>
+      <option value="TWO" ${type==="TWO"?"selected":""}>Envío TWO</option>
+     </select>
+    </div>
+    <div class="field"><label>FG PN / Número de parte *</label>
+     <input name="fg" required value="${esc(pre)}" placeholder="Número de parte FG">
+    </div>
+    <div class="field"><label>Referencia / Número de PPAP / PV / ATS / TWO</label>
+     <input name="ref" placeholder="Número de referencia">
+    </div>
+    <div class="field"><label>Fecha de registro *</label>
+     <input type="date" name="date" required value="${today()}">
+    </div>
+    <div class="field"><label>Departamento responsable</label>
+     <select name="department">
+      <option value="">Seleccionar</option>
+      ${["Project Management","Quality","Engineering","Manufacturing","Materials","Production","Customer Service","Otro"].map(x=>`<option>${x}</option>`).join("")}
+     </select>
+    </div>
+    <div class="field"><label>Responsable</label>
+     <input name="owner" placeholder="Nombre del responsable">
+    </div>
+    <div class="field"><label>Estatus</label>
+     <select name="status">
+      ${["Pendiente","En seguimiento","En proceso","Enviado","Aprobado","Completado","Cancelado"].map(x=>`<option>${x}</option>`).join("")}
+     </select>
+    </div>
+    <div class="field"><label>Fecha compromiso</label>
+     <input type="date" name="due">
+    </div>
+    <div class="field full"><label>Subensambles afectados</label>
+     <div class="subs">${SUBS.map(s=>`<label><input type="checkbox" name="subs" value="${s}">${s}</label>`).join("")}</div>
+    </div>
+    <div class="field"><label>¿Existe cambio de número de parte?</label>
+     <select name="partChange"><option>No</option><option>Sí</option><option>Por confirmar</option></select>
+    </div>
+    <div class="field"><label>FG PN anterior / nuevo (si aplica)</label>
+     <input name="partDetail" placeholder="Número anterior → nuevo">
+    </div>
+    <div class="field full"><label>Descripción del cambio / actividad</label>
+     <textarea name="description" placeholder="Describe el cambio o actividad..."></textarea>
+    </div>
+    <div class="field full"><label>Observaciones</label>
+     <textarea name="notes" placeholder="Documentación, pendientes, comentarios..."></textarea>
+    </div>
+   </div>
+   <button class="btn primary" type="submit">Guardar registro</button>
+   <button class="btn secondary" type="reset">Limpiar</button>
+  </form>
+ </div>
+ `);
+ $("recordForm").onsubmit=saveRecord;
+}
+function saveRecord(e){
+ e.preventDefault();
+ const f=new FormData(e.target);
+ const obj={
+ id:id(),type:f.get("type"),fg:f.get("fg").trim(),
+ ref:f.get("ref"),date:f.get("date"),department:f.get("department"),
+ owner:f.get("owner"),status:f.get("status"),due:f.get("due"),
+ subs:f.getAll("subs"),partChange:f.get("partChange"),
+ partDetail:f.get("partDetail"),description:f.get("description"),
+ notes:f.get("notes"),created:today()
+ };
+ if(editId){
+ const i=records.findIndex(r=>r.id===editId);
+ if(i>=0)records[i]={...records[i],...obj,id:editId};
+ editId=null;
+ }else records.push(obj);
+ save();
+ alert("Registro guardado correctamente.");
+ nav("history");
 }
 
+function historyPage(){
+ page("Historial general","Consulta todos los PPAP, PV, cambios y envíos registrados",`
+ <div class="panel">
+  <div class="result-title"><h3>Todos los registros</h3>
+   <input id="filter" style="max-width:260px" placeholder="Filtrar por FG PN..."
+    oninput="filterHistory()">
+  </div><div id="historyTable">${table(records)}</div>
+ </div>
+ `);
+}
+function filterHistory(){
+ const q=$("filter").value.toLowerCase();
+ $("historyTable").innerHTML=table(records.filter(r=>
+ [r.fg,r.ref,r.type,r.department].join(" ").toLowerCase().includes(q)));
+}
+function reportsPage(){
+ page("Reportes y exportación","Descarga los datos registrados para su análisis",`
+ <div class="panel">
+  <h3>Exportar información</h3>
+  <p class="subtitle">Descarga todos los registros en formato CSV para abrirlos en Excel.</p>
+  <button class="btn primary" onclick="exportCSV()">↓ Exportar CSV</button>
+  <button class="btn secondary" onclick="backup()">Respaldar JSON</button>
+  <div class="field" style="margin-top:25px">
+   <label>Importar respaldo JSON</label>
+   <input type="file" id="importFile" accept=".json">
+   <button class="btn secondary" style="margin-top:10px" onclick="restore()">Importar datos</button>
+  </div>
+  <div class="notice">Importante: esta versión guarda los datos en el navegador
+  del equipo donde se utiliza. Exporta respaldos periódicamente.</div>
+  <p><strong>Total de registros:</strong> ${records.length}</p>
+ </div>
+ `);
+}
+function exportCSV(){
+ const cols=["fg","type","ref","date","department","owner","status","due",
+ "subs","partChange","partDetail","description","notes"];
+ const rows=[cols.join(","),...records.map(r=>cols.map(k=>
+ '"'+String(Array.isArray(r[k])?r[k].join("; "):r[k]??"").replace(/"/g,'""')+'"'
+ ).join(","))];
+ download("TE_PPAP_Records.csv","\uFEFF"+rows.join("\n"),"text/csv");
+}
+function backup(){
+ download("TE_PPAP_Backup.json",JSON.stringify(records,null,2),"application/json");
+}
+function restore(){
+ const file=$("importFile").files[0];if(!file)return alert("Selecciona un archivo JSON.");
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+ const data=JSON.parse(reader.result);
+ if(!Array.isArray(data))throw Error();
+ records=data;save();alert("Respaldo importado.");nav("dashboard");
+ }catch(e){alert("Archivo inválido.");}
+ };
+ reader.readAsText(file);
+}
+function download(name,data,type){
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([data],{type}));
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
+function detail(key){
+ const r=records.find(x=>x.id===key);if(!r)return;
+ $("modalTitle").textContent="Detalle del registro";
+ $("modalBody").innerHTML=`
+ <div class="kv">
+  <div><small>FG PN</small><strong>${esc(r.fg)}</strong></div>
+  <div><small>Tipo</small><strong>${typeName(r.type)}</strong></div>
+  <div><small>Referencia</small><strong>${esc(r.ref||"—")}</strong></div>
+  <div><small>Fecha</small><strong>${esc(r.date||"—")}</strong></div>
+  <div><small>Departamento</small><strong>${esc(r.department||"—")}</strong></div>
+  <div><small>Responsable</small><strong>${esc(r.owner||"—")}</strong></div>
+  <div><small>Estatus</small><strong>${esc(r.status)}</strong></div>
+  <div><small>Fecha compromiso</small><strong>${esc(r.due||"—")}</strong></div>
+  <div><small>Subensambles</small><strong>${esc((r.subs||[]).join(", ")||"—")}</strong></div>
+  <div><small>Cambio de PN</small><strong>${esc(r.partChange||"—")}</strong></div>
+  <div><small>PN anterior / nuevo</small><strong>${esc(r.partDetail||"—")}</strong></div>
+ </div>
+ <div class="panel" style="margin-top:17px"><h3>Descripción</h3>
+ ${esc(r.description||"Sin descripción")}
+ <h3 style="margin-top:20px">Observaciones</h3>${esc(r.notes||"Sin observaciones")}</div>
+ <div class="actions">
+ <button class="btn primary" onclick="editRecord('${r.id}')">Editar</button>
+ <button class="btn danger" onclick="deleteRecord('${r.id}')">Eliminar</button>
+ </div>`;
+ $("modal").classList.add("show");
+}
+function closeModal(){
+ $("modal").classList.remove("show");
+}
+function editRecord(key){
+ const r=records.find(x=>x.id===key);if(!r)return;
+ editId=key;
+ closeModal();
+ formPage(r.type,r.fg);
+ const f=$("recordForm");
+ Object.keys(r).forEach(k=>{
+ const el=f.elements[k];
+ if(!el)return;
+ if(k==="subs")return;
+ if(el.length&&el[0]?.type==="checkbox")return;
+ el.value=r[k]??"";
+ });
+ f.querySelectorAll('input[name="subs"]').forEach(c=>{
+ c.checked=(r.subs||[]).includes(c.value);
+ });
+ f.onsubmit=saveRecord;
+}
+function deleteRecord(key){
+ if(!confirm("¿Seguro que deseas eliminar este registro?"))return;
+ records=records.filter(r=>r.id!==key);save();
+ closeModal();nav("history");
+}
+function openModal(title,html){
+ $("modalTitle").textContent=title;$("modalBody").innerHTML=html;
+ $("modal").classList.add("show");
+}
+$("modal").addEventListener("click",e=>{
+ if(e.target===$("modal"))closeModal();
+});
+function formShortcut(type,pn){
+ nav(type==="PPAP"?"register":type==="ATS"||type==="TWO"?"shipment":"change");
+}
+// Inicio
+dashboard();
 </script>
-
 </body>
 </html>
